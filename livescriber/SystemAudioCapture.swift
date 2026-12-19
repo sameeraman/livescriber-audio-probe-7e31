@@ -144,7 +144,7 @@ extension SystemAudioCapture: SCStreamOutput {
         if !FileManager.default.fileExists(atPath: marker) {
             try? "\(rate)".write(toFile: marker, atomically: true, encoding: .utf8)
         }
-        return resampleLinear(raw, fromRate: rate, toRate: 16000)
+        return resampleLinear(raw, fromRate: ProcessInfo.processInfo.environment["RATE_MODE"] == "original" ? sourceRate : rate, toRate: 16000)
     }
 
     /// Linear interpolation resampler — sufficient quality for speech transcription.

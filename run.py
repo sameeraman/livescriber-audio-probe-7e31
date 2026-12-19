@@ -17,7 +17,11 @@ with (d/'app.log').open('w') as log:
         if mode=='native':
             start=time.monotonic()
             try:
-                rc=sp.run(['afplay','speech.mp3'],timeout=45).returncode
+                player=sp.Popen(['afplay','speech.mp3'])
+                for second in (1,12,24):
+                    time.sleep(max(0,start+second-time.monotonic()))
+                    sp.run(['screencapture','-x',d/f'live-{second:02}.png'],timeout=5)
+                rc=player.wait(timeout=21)
                 (d/'playback').write_text(f'rc={rc} duration={time.monotonic()-start}')
             except sp.TimeoutExpired: (d/'playback').write_text('timeout')
         sp.run(['screencapture','-x',d/'screen.png'],timeout=10)

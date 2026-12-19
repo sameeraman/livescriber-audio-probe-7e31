@@ -8,10 +8,12 @@ jobs:
       fail-fast: false
       matrix:
         window: [1.5, 3, 6]
+        rate: [original, corrected]
     runs-on: macos-26
     timeout-minutes: 25
     env:
       WINDOW: ${{ matrix.window }}
+      RATE_MODE: ${{ matrix.rate }}
     steps:
       - uses: actions/checkout@v4
       - name: Inspect
@@ -23,11 +25,13 @@ jobs:
         run: xcodebuild -quiet -project livescriber.xcodeproj -scheme livescriber -configuration Debug -derivedDataPath build -destination 'platform=macOS,arch=arm64' build
       - name: Native
         run: python3 run.py native
-      - name: Replay
-        if: always()
-        run: python3 run.py control
+      - name: Evaluate saved Markdown
+        run: |
+          python3 -m venv .score
+          .score/bin/pip install -q jiwer==4.0.0
+          .score/bin/python score.py | tee results/score.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: evidence-${{ matrix.window }}
+          name: evidence-${{ matrix.rate }}-${{ matrix.window }}
           path: results
