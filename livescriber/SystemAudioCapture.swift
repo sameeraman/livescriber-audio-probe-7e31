@@ -139,7 +139,12 @@ extension SystemAudioCapture: SCStreamOutput {
         ))
 
         // Resample 44100 → 16000 using linear interpolation
-        return resampleLinear(raw, fromRate: sourceRate, toRate: 16000)
+        let rate = buffer.formatDescription?.audioStreamBasicDescription?.mSampleRate ?? sourceRate
+        let marker = (ProcessInfo.processInfo.environment["RESULTS"] ?? "results") + "/rate"
+        if !FileManager.default.fileExists(atPath: marker) {
+            try? "\(rate)".write(toFile: marker, atomically: true, encoding: .utf8)
+        }
+        return resampleLinear(raw, fromRate: rate, toRate: 16000)
     }
 
     /// Linear interpolation resampler — sufficient quality for speech transcription.
