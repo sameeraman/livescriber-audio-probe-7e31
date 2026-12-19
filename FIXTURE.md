@@ -1,0 +1,1 @@
+LibriSpeech 1272-128104-0004, Panayotov et al., https://www.openslr.org/12/ (CC BY 4.0 https://creativecommons.org/licenses/by/4.0/), via https://huggingface.co/datasets/hf-internal-testing/librispeech_asr_dummy . Original transcript; FLAC transcoded to 64k MP3, decoded to mono f32 for a separate control.

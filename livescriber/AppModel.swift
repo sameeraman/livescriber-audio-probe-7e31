@@ -154,10 +154,7 @@ final class AppModel: ObservableObject {
     func startSession() async {
         guard !isRecording else { return }
 
-        guard await requestMicrophonePermission() else {
-            errorMessage = "Microphone permission denied. Enable it in System Settings → Privacy."
-            return
-        }
+        captureSystemAudio = true
 
         guard case .ready = transcription.modelState else {
             errorMessage = "Model not ready. Please wait for it to finish loading."
@@ -176,7 +173,7 @@ final class AppModel: ObservableObject {
         updateEstimatedEndTime()
 
         audioDevices.loadDevices()
-        let hasMic = audioDevices.selectedDeviceID != nil
+        let hasMic = false
         let micName = audioDevices.selectedDeviceName
         let deviceLabel = hasMic && captureSystemAudio ? "\(micName) + System Audio"
                         : captureSystemAudio           ? "System Audio"
@@ -204,7 +201,11 @@ final class AppModel: ObservableObject {
                     try transcription.startCapture(deviceID: audioDevices.selectedDeviceID)
                 }
             } else if captureSystemAudio && !hasMic {
-                try await transcription.startSystemAudioCapture()
+                if CommandLine.arguments.contains("control") {
+                    transcription.replay()
+                } else {
+                    try await transcription.startSystemAudioCapture()
+                }
             } else {
                 try transcription.startCapture(deviceID: audioDevices.selectedDeviceID)
             }

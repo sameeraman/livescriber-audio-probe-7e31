@@ -1,0 +1,33 @@
+name: macOS Audio Feasibility
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        window: [1.5, 3, 6]
+    runs-on: macos-26
+    timeout-minutes: 25
+    env:
+      WINDOW: ${{ matrix.window }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect
+        run: |
+          mkdir results
+          (sw_vers; uname -m; xcodebuild -version; sysctl hw.memsize; system_profiler SPAudioDataType SPDisplaysDataType; afinfo speech.mp3) | tee results/environment
+          screencapture -x results/desktop.png || true
+      - name: Compile
+        run: xcodebuild -quiet -project livescriber.xcodeproj -scheme livescriber -configuration Debug -derivedDataPath build -destination 'platform=macOS,arch=arm64' build
+      - name: Native
+        run: python3 run.py native
+      - name: Replay
+        if: always()
+        run: python3 run.py control
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-${{ matrix.window }}
+          path: results

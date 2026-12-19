@@ -122,12 +122,28 @@ final class TranscriptionManager: ObservableObject {
 
     // MARK: - System audio capture (ScreenCaptureKit)
 
+    var measured = [Float]()
+    func replay() {
+        let bytes = try! Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments.last!))
+        let samples = bytes.withUnsafeBytes { Array($0.bindMemory(to: Float.self)) } + [Float](repeating: 0, count: 128000)
+        let wk = whisperKit!
+        loopTask = Task.detached { [weak self] in
+            await self?.transcriptionLoop(whisperKit: wk)
+        }
+        Task {
+            for i in stride(from: 0, to: samples.count, by: 1600) {
+                samplesLock.withLock {rawSamples.append(contentsOf: samples[i...].prefix(1600))}
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+        }
+    }
     func startSystemAudioCapture() async throws {
         guard let wk = whisperKit else { throw CaptureError.modelNotLoaded }
 
         let capture = SystemAudioCapture()
         capture.onSamples = { [weak self] samples in
             guard let self else { return }
+            self.measured.append(contentsOf: samples)
             self.samplesLock.withLock { self.rawSamples.append(contentsOf: samples) }
         }
         try await capture.start()
