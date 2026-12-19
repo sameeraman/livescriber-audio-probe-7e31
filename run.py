@@ -10,7 +10,10 @@ def wait(names, seconds):
 with (d/'app.log').open('w') as log:
     app=sp.Popen(['build/Build/Products/Debug/livescriber.app/Contents/MacOS/livescriber',mode,str(Path('control.raw').resolve())],env=dict(os.environ,RESULTS=str(d)),stdout=log,stderr=log)
     try:
-        wait(['ready','failed'], 240)
+        wait(['ready','failed'], 120)
+        if not (d/'ready').exists() and not (d/'failed').exists():
+            sp.run(['sample',str(app.pid),'1','-file',d/'trace.txt'])
+            (d/'failed').write_text('timeout')
         if mode=='native':
             start=time.monotonic()
             try:

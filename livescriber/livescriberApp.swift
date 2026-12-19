@@ -3,7 +3,21 @@
 
 import SwiftUI
 
-@main
+@main @MainActor struct ProbeHost {
+    static func main() {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.regular)
+        let model = AppModel()
+        let window = NSWindow(contentViewController: NSHostingController(rootView: ContentView().environmentObject(model)))
+        window.setContentSize(NSSize(width: 760, height: 520))
+        window.title = "LiveScriber"
+        window.center()
+        window.makeKeyAndOrderFront(nil)
+        Task { await model.probe() }
+        withExtendedLifetime(window) { app.run() }
+    }
+}
+
 struct livescriberApp: App {
     @StateObject private var model = AppModel()
 

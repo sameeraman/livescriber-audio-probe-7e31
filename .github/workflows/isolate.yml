@@ -1,5 +1,5 @@
 name: Isolate system capture
-on: push
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:
